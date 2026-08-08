@@ -14,6 +14,8 @@ import type {
   Member,
   MemberState,
   RequestOptions,
+  RiskDetailResponse,
+  RiskListResponse,
   UpdateAuthorizationInput,
 } from './types'
 
@@ -132,6 +134,10 @@ export class ApiClient {
     return this.request('/api/v1/meta/capabilities', undefined, options)
   }
 
+  listHouseholds(options?: RequestOptions): Promise<Household[]> {
+    return this.request('/api/v1/households', undefined, options)
+  }
+
   createHousehold(
     input: CreateHouseholdInput,
     options?: RequestOptions,
@@ -151,6 +157,17 @@ export class ApiClient {
       method: 'POST',
       body: JSON.stringify(input),
     }, options)
+  }
+
+  listMembers(
+    householdId: string,
+    options?: RequestOptions,
+  ): Promise<Member[]> {
+    return this.request(
+      `/api/v1/households/${householdId}/members`,
+      undefined,
+      options,
+    )
   }
 
   createAuthorization(
@@ -243,6 +260,31 @@ export class ApiClient {
   ): Promise<MemberState> {
     return this.request(
       `/api/v1/households/${householdId}/members/${memberId}/state`,
+      undefined,
+      options,
+    )
+  }
+
+  listMemberRisks(
+    householdId: string,
+    memberId: string,
+    options?: RequestOptions,
+  ): Promise<RiskListResponse> {
+    return this.request(
+      `/api/v1/households/${householdId}/members/${memberId}/risks`,
+      undefined,
+      options,
+    )
+  }
+
+  getRiskDetail(
+    householdId: string,
+    memberId: string,
+    ruleId: string,
+    options?: RequestOptions,
+  ): Promise<RiskDetailResponse> {
+    return this.request(
+      `/api/v1/households/${householdId}/members/${memberId}/risks/${encodeURIComponent(ruleId)}`,
       undefined,
       options,
     )
